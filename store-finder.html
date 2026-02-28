@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Our Products – Merci Mon Ami</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:   #0D0D0B;
+    --offblack: #161614;
+    --panel:   #1A1A17;
+    --border:  #2E2E2A;
+    --gold:    #C8A96E;
+    --gold-dim: #7A6540;
+    --gold-bg: rgba(200,169,110,0.08);
+    --white:   #F5F2EC;
+    --muted:   #8A8880;
+    --red:     #C0392B;
+    --green:   #2E7D52;
+    --radius:  8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: 'Jost', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    height: 70px;
+    background: var(--black);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.55rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .header-title em { color: var(--gold); font-style: italic; font-weight: 400; }
+  .header-meta {
+    text-align: right;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .header-meta strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem;
+    font-weight: 300;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-bottom: 1px;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    height: 52px;
+    background: var(--offblack);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .search-wrap {
+    flex: 1;
+    max-width: 300px;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-wrap input:focus { border-color: var(--gold-dim); }
+  .sep { width: 1px; height: 24px; background: var(--border); margin: 0 4px; flex-shrink: 0; }
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--gold-dim); color: var(--white); }
+  .filter-btn.active { background: var(--gold); border-color: var(--gold); color: var(--black); font-weight: 600; }
+
+  /* MAIN */
+  .main {
+    display: flex;
+    height: calc(100vh - 122px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 340px;
+    flex-shrink: 0;
+    background: var(--offblack);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-top {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sidebar-top h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 3px;
+  }
+  .sidebar-top p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .loc-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .loc-list::-webkit-scrollbar { width: 3px; }
+  .loc-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .loc-list::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  /* Card */
+  .loc-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: all 0.18s;
+    background: var(--panel);
+    position: relative;
+  }
+  .loc-card:hover { border-color: var(--gold-dim); background: #1E1E1B; }
+  .loc-card.active { border-color: var(--gold); border-left: 3px solid var(--gold); background: var(--gold-bg); }
+  .loc-card.hidden { display: none; }
+
+  .card-row-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    gap: 8px;
+  }
+  .loc-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.2;
+    flex: 1;
+  }
+  .loc-card.active .loc-name { color: var(--gold); }
+  .visit-btn {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    padding: 3px 8px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .visit-btn:hover { background: var(--gold); color: var(--black); }
+
+  .loc-address {
+    font-size: 0.77rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 7px;
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+  .tag {
+    font-size: 0.61rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .tag-city      { border-color: var(--gold-dim); color: var(--gold); }
+  .tag-market    { border-color: #1e4a6e; color: #5ba3d9; }
+  .tag-farm      { border-color: #4e2a20; color: #d97b5b; }
+  .tag-winery    { border-color: #4a1e4a; color: #c07fc0; }
+  .tag-butcher   { border-color: #3d2e10; color: #c0a060; }
+  .tag-specialty { border-color: #1e3d2a; color: #6db890; }
+  .tag-chain     { border-color: #1a3d1a; color: #5db85d; }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .loc-phone {
+    font-size: 0.74rem;
+    font-weight: 300;
+    color: var(--muted);
+  }
+  .dir-link {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.15s;
+  }
+  .dir-link:hover { color: var(--gold); }
+
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+  .empty-state.show { display: block; }
+  .empty-icon { font-size: 1.8rem; margin-bottom: 12px; opacity: 0.3; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.7; }
+
+  /* MAP */
+  .map-panel {
+    flex: 1;
+    position: relative;
+    background: #111110;
+    overflow: hidden;
+  }
+  svg.ont-map { width: 100%; height: 100%; }
+
+  /* Tooltip */
+  .map-tip {
+    position: absolute;
+    background: var(--offblack);
+    border: 1px solid var(--gold-dim);
+    border-left: 3px solid var(--gold);
+    color: var(--white);
+    padding: 9px 13px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    max-width: 220px;
+    z-index: 20;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.7);
+  }
+  .map-tip.show { opacity: 1; }
+  .tip-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .tip-addr { color: var(--muted); font-size: 0.73rem; line-height: 1.4; }
+
+  /* Pins */
+  .pin-g { cursor: pointer; }
+  .pin-ring {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.5;
+    opacity: 0;
+    transition: all 0.2s;
+    r: 14;
+  }
+  .pin-dot {
+    fill: var(--red);
+    stroke: var(--black);
+    stroke-width: 2;
+    r: 7;
+    transition: all 0.2s;
+    filter: drop-shadow(0 1px 6px rgba(192,57,43,0.6));
+  }
+  .pin-g.chain .pin-dot { fill: var(--green); filter: drop-shadow(0 1px 6px rgba(46,125,82,0.6)); }
+  .pin-g:hover .pin-ring, .pin-g.lit .pin-ring { opacity: 0.55; }
+  .pin-g:hover .pin-dot  { r: 9; }
+  .pin-g.lit .pin-dot    { r: 9; stroke: var(--gold); stroke-width: 2; }
+
+  /* Legend */
+  .map-legend {
+    position: absolute;
+    bottom: 18px;
+    right: 18px;
+    background: rgba(13,13,11,0.92);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    backdrop-filter: blur(6px);
+  }
+  .legend-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 9px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 6px;
+    color: var(--white);
+    font-size: 0.74rem;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .legend-row:last-child { margin-bottom: 0; }
+  .ldot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+
+  .map-credit {
+    position: absolute;
+    bottom: 6px;
+    left: 10px;
+    font-size: 0.6rem;
+    color: #222;
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 680px) {
+    html, body { overflow: auto; }
+    .main { flex-direction: column; height: auto; }
+    .map-panel { height: 300px; }
+    .sidebar { width: 100%; }
+    .header-title { display: none; }
+    .toolbar { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark">M</div>
+    <div class="logo-text">Merci Mon Ami</div>
+  </div>
+  <div class="header-title">Find Our <em>Products</em></div>
+  <div class="header-meta">
+    <strong id="vis-count">16</strong>
+    Ontario Locations
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="q" placeholder="Search by city or store name…">
+  </div>
+  <div class="sep"></div>
+  <button class="filter-btn active" data-f="all">All</button>
+  <button class="filter-btn" data-f="toronto">Toronto Area</button>
+  <button class="filter-btn" data-f="niagara">Niagara</button>
+  <button class="filter-btn" data-f="other">Other Ontario</button>
+</div>
+
+<div class="main">
+
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <h3>Retail Locations</h3>
+      <p id="sub-text">Showing all 16 locations across Ontario</p>
+    </div>
+    <div class="loc-list" id="loc-list"></div>
+    <div class="empty-state" id="empty">
+      <div class="empty-icon">◌</div>
+      <p>No locations match your search.<br>Try a different city or store name.</p>
+    </div>
+  </aside>
+
+  <div class="map-panel" id="map-panel">
+    <div class="map-tip" id="tip"></div>
+
+    <svg class="ont-map" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="60%" r="65%">
+          <stop offset="0%" stop-color="#191917"/>
+          <stop offset="100%" stop-color="#0C0C0A"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="800" height="600" fill="url(#bg)"/>
+
+      <!-- Lake Ontario -->
+      <ellipse cx="500" cy="550" rx="345" ry="58" fill="#0B1C2C" opacity="0.95"/>
+      <ellipse cx="500" cy="550" rx="345" ry="58" fill="none" stroke="#142840" stroke-width="1"/>
+      <text x="500" y="556" text-anchor="middle" fill="#163050" font-size="12" font-family="Jost,sans-serif" font-weight="300" letter-spacing="0.18em">LAKE ONTARIO</text>
+
+      <!-- Lake Erie SW -->
+      <ellipse cx="120" cy="565" rx="140" ry="40" fill="#0B1C2C" opacity="0.8"/>
+      <text x="120" y="570" text-anchor="middle" fill="#163050" font-size="9" font-family="Jost,sans-serif" font-weight="300" letter-spacing="0.12em">LAKE ERIE</text>
+
+      <!-- Lake Simcoe N -->
+      <ellipse cx="480" cy="112" rx="62" ry="32" fill="#0B1C2C" opacity="0.7"/>
+      <text x="480" y="116" text-anchor="middle" fill="#163050" font-size="8" font-family="Jost,sans-serif" font-weight="300" letter-spacing="0.1em">L. SIMCOE</text>
+
+      <!-- Southern Ontario land -->
+      <path d="M 55,210 L 75,98 L 240,44 L 590,38 L 720,96 L 768,225 L 758,365 L 708,462 L 648,498 L 586,514 L 500,518 L 360,516 L 275,505 L 195,484 L 140,448 L 82,380 Z"
+        fill="#1C1C18" stroke="#2A2A25" stroke-width="1.5"/>
+
+      <!-- Niagara shoreline -->
+      <path d="M 360,516 L 385,528 L 425,532 L 465,528 L 500,518"
+        fill="none" stroke="#2A2A25" stroke-width="1"/>
+
+      <!-- Subtle grid lines -->
+      <line x1="0" y1="310" x2="800" y2="310" stroke="#1C1C18" stroke-width="0.6" stroke-dasharray="3,10"/>
+      <line x1="400" y1="0" x2="400" y2="600" stroke="#1C1C18" stroke-width="0.6" stroke-dasharray="3,10"/>
+
+      <!-- Province name -->
+      <text x="430" y="295" text-anchor="middle" fill="#222220" font-size="32" font-family="Cormorant Garamond,serif" font-weight="300" letter-spacing="0.22em">ONTARIO</text>
+
+      <!-- Region labels -->
+      <text x="470" y="435" text-anchor="middle" fill="#2E2E28" font-size="8.5" font-family="Jost,sans-serif" font-weight="300" letter-spacing="0.14em">GREATER TORONTO AREA</text>
+      <text x="410" y="508" text-anchor="middle" fill="#2E2E28" font-size="7.5" font-family="Jost,sans-serif" font-weight="300" letter-spacing="0.12em">NIAGARA REGION</text>
+      <text x="195" y="398" text-anchor="middle" fill="#262622" font-size="7.5" font-family="Jost,sans-serif" font-weight="300" letter-spacing="0.1em">SOUTHWESTERN ON.</text>
+
+      <!-- ═══ STORE PINS ═══ -->
+
+      <!-- 0 · Merci Mon Ami HQ – Liberty Village Toronto -->
+      <g class="pin-g" data-id="0" transform="translate(464,400)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 1 · Makers Beaches – E Toronto -->
+      <g class="pin-g" data-id="1" transform="translate(497,394)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 3 · Makers Vaughan Mills – Vaughan -->
+      <g class="pin-g" data-id="3" transform="translate(465,353)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 6 · Russell's Butcher – Roncesvalles -->
+      <g class="pin-g" data-id="6" transform="translate(455,404)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 9 · Mikes Fish Market – Etobicoke -->
+      <g class="pin-g" data-id="9" transform="translate(436,410)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 10 · Cheesy Place – Etobicoke Bloor -->
+      <g class="pin-g" data-id="10" transform="translate(428,415)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 14 · The Mercantile – Roncesvalles -->
+      <g class="pin-g" data-id="14" transform="translate(447,408)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 15 · Battaglia's – Mississauga -->
+      <g class="pin-g" data-id="15" transform="translate(420,424)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 16 · Linen Chest – Chain (green) Ontario-wide -->
+      <g class="pin-g chain" data-id="16" transform="translate(474,375)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+        <text x="0" y="22" text-anchor="middle" fill="#2E7D52" font-size="7.5" font-family="Jost,sans-serif" font-weight="600" letter-spacing="0.06em">LC</text>
+      </g>
+
+      <!-- 2 · Makers Mapleview – Burlington -->
+      <g class="pin-g" data-id="2" transform="translate(400,443)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 4 · Main St Artisan Market – Georgetown -->
+      <g class="pin-g" data-id="4" transform="translate(375,438)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 12 · Springridge Farm – Milton -->
+      <g class="pin-g" data-id="12" transform="translate(388,440)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 5 · Harvest Barn – St. Catharines -->
+      <g class="pin-g" data-id="5" transform="translate(386,493)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 13 · Andrew Peller – Grimsby -->
+      <g class="pin-g" data-id="13" transform="translate(402,484)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 7 · Grand Oak Culinary – Vineland Station -->
+      <g class="pin-g" data-id="7" transform="translate(372,500)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 8 · Vineland Estates Winery -->
+      <g class="pin-g" data-id="8" transform="translate(365,504)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+
+      <!-- 11 · Dalton White Farms – Delhi -->
+      <g class="pin-g" data-id="11" transform="translate(234,406)">
+        <circle class="pin-ring" cx="0" cy="0"/>
+        <circle class="pin-dot" cx="0" cy="0"/>
+      </g>
+    </svg>
+
+    <div class="map-legend">
+      <div class="legend-title">Legend</div>
+      <div class="legend-row"><div class="ldot" style="background:var(--red)"></div>Retail Location</div>
+      <div class="legend-row"><div class="ldot" style="background:var(--green)"></div>Chain Retailer</div>
+    </div>
+    <div class="map-credit">Southern Ontario — approximate pin locations</div>
+  </div>
+
+</div>
+
+<script>
+const LOCS = [
+  { id:0,  name:"Merci Mon Ami",              addr:"171 E Liberty St Suite 107, Toronto, ON",  city:"Toronto",         region:"toronto", phone:"647-436-3832",                   type:"market",   label:"Market",         url:"https://www.mercimonami.ca/" },
+  { id:1,  name:"Makers Beaches",             addr:"1984 Queen St E, Toronto, ON",             city:"Toronto",         region:"toronto", phone:"thebeaches@shopmakers.ca",       type:"market",   label:"Market",         url:"https://www.shopmakers.ca/" },
+  { id:2,  name:"Makers Mapleview",           addr:"900 Maple Ave, Burlington, ON",            city:"Burlington",      region:"other",   phone:"mapleview@shopmakers.ca",        type:"market",   label:"Market",         url:"https://www.shopmakers.ca/" },
+  { id:3,  name:"Makers Vaughan Mills",       addr:"1 Bass Pro Mills Dr #267, Vaughan, ON",    city:"Vaughan",         region:"toronto", phone:"vaughanmills@shopmakers.ca",     type:"market",   label:"Market",         url:"https://www.shopmakers.ca/" },
+  { id:4,  name:"Main Street Artisan Market", addr:"572 Main St, Georgetown, ON",              city:"Georgetown",      region:"other",   phone:"289-642-2533",                   type:"market",   label:"Artisan Market", url:"https://www.mainstmarket.ca/" },
+  { id:5,  name:"Harvest Barn",               addr:"1179 Fourth Ave, St. Catharines, ON",      city:"St. Catharines",  region:"niagara", phone:"905-641-1666",                   type:"farm",     label:"Farm Market",    url:"https://harvestbarn.ca/" },
+  { id:6,  name:"Russell's Butcher & Deli",   addr:"401 Roncesvalles Ave, Toronto, ON",        city:"Toronto",         region:"toronto", phone:"416-536-9008",                   type:"butcher",  label:"Butcher & Deli", url:"https://russellsbutchershop.com/" },
+  { id:7,  name:"Grand Oak Culinary Market",  addr:"4600 Victoria Ave, Vineland Station, ON",  city:"Vineland Station",region:"niagara", phone:"289-567-0487",                   type:"specialty",label:"Specialty",      url:"https://www.grandoakculinary.ca/" },
+  { id:8,  name:"Vineland Estates Winery",    addr:"3620 Moyer Rd, Vineland, ON",              city:"Vineland",        region:"niagara", phone:"1-888-846-3526",                 type:"winery",   label:"Winery",         url:"https://vineland.com" },
+  { id:9,  name:"Mikes Fish Market",          addr:"55 Vansco Rd, Etobicoke, ON",              city:"Etobicoke",       region:"toronto", phone:"416-255-1522",                   type:"specialty",label:"Specialty",      url:"https://mikesfishmarket.ca/" },
+  { id:10, name:"Cheesy Place",               addr:"2940 Bloor St W, Etobicoke, ON",           city:"Etobicoke",       region:"toronto", phone:"416-239-1500",                   type:"specialty",label:"Specialty",      url:"https://www.cheesyplace.com/" },
+  { id:11, name:"Dalton White Farms",         addr:"802 James St, Delhi, ON",                  city:"Delhi",           region:"other",   phone:"226-231-5180",                   type:"farm",     label:"Farm",           url:"https://www.daltonwhitefarms.ca/" },
+  { id:12, name:"Springridge Farm",           addr:"7256 Bell School Line, Milton, ON",        city:"Milton",          region:"other",   phone:"905-878-4908",                   type:"farm",     label:"Farm Market",    url:"https://www.springridgefarm.com/" },
+  { id:13, name:"Andrew Peller",              addr:"697 S Service Rd, Grimsby, ON",            city:"Grimsby",         region:"niagara", phone:"1-888-673-5537",                 type:"winery",   label:"Winery",         url:"https://www.peller.com/" },
+  { id:14, name:"The Mercantile",             addr:"297 Roncesvalles Ave, Toronto, ON",        city:"Toronto",         region:"toronto", phone:"416-531-7563",                   type:"specialty",label:"Specialty",      url:"https://www.themercantile.ca/products" },
+  { id:15, name:"Battaglia's Marketplace",    addr:"1150 Lorne Park Rd, Mississauga, ON",      city:"Mississauga",     region:"toronto", phone:"905-271-3994",                   type:"specialty",label:"Specialty",      url:"https://battagliasmarketplace.com" },
+  { id:16, name:"Linen Chest",               addr:"Multiple locations across Ontario",         city:"Ontario-wide",    region:"toronto", phone:"Find nearest at linenchest.com", type:"chain",    label:"Chain Retailer", url:"https://www.linenchest.com/en_ca/store" },
+];
+
+let activeF = 'all', q = '';
+
+function render() {
+  const list = document.getElementById('loc-list');
+  list.innerHTML = '';
+  let n = 0;
+
+  LOCS.forEach(loc => {
+    const show = (activeF === 'all' || loc.region === activeF)
+      && (!q || loc.name.toLowerCase().includes(q) || loc.city.toLowerCase().includes(q) || loc.addr.toLowerCase().includes(q));
+    if (show) n++;
+
+    const card = document.createElement('div');
+    card.className = 'loc-card' + (show ? '' : ' hidden');
+    card.dataset.id = loc.id;
+
+    const mq = encodeURIComponent(loc.name + ' ' + loc.addr);
+    card.innerHTML = `
+      <div class="card-row-top">
+        <div class="loc-name">${loc.name}</div>
+        <a class="visit-btn" href="${loc.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Visit ↗</a>
+      </div>
+      <div class="loc-address">${loc.addr}</div>
+      <div class="card-tags">
+        <span class="tag tag-city">${loc.city}</span>
+        <span class="tag tag-${loc.type}">${loc.label}</span>
+      </div>
+      <div class="card-footer">
+        <div class="loc-phone">${loc.phone}</div>
+        <a class="dir-link" href="https://www.google.com/maps/search/?api=1&query=${mq}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ Directions</a>
+      </div>`;
+
+    card.addEventListener('click', () => activate(loc.id, card));
+    list.appendChild(card);
+  });
+
+  document.getElementById('empty').classList.toggle('show', n === 0);
+  document.getElementById('vis-count').textContent = n;
+  document.getElementById('sub-text').textContent =
+    `Showing ${n} location${n!==1?'s':''}` +
+    (activeF==='all' ? ' across Ontario' : activeF==='toronto' ? ' in Toronto Area' : activeF==='niagara' ? ' in Niagara Region' : ' in Other Ontario');
+}
+
+function activate(id, card) {
+  document.querySelectorAll('.loc-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.pin-g').forEach(p => p.classList.remove('lit'));
+  if (card) { card.classList.add('active'); card.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+  const pin = document.querySelector(`.pin-g[data-id="${id}"]`);
+  if (pin) pin.classList.add('lit');
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeF = btn.dataset.f;
+    render();
+  });
+});
+
+document.getElementById('q').addEventListener('input', e => {
+  q = e.target.value.toLowerCase().trim();
+  render();
+});
+
+// Map pin interactions
+const tip = document.getElementById('tip');
+const panel = document.getElementById('map-panel');
+
+document.querySelectorAll('.pin-g').forEach(pin => {
+  pin.addEventListener('mouseenter', () => {
+    const loc = LOCS.find(l => l.id === +pin.dataset.id);
+    if (!loc) return;
+    tip.innerHTML = `<span class="tip-name">${loc.name}</span><span class="tip-addr">${loc.addr}</span>`;
+    tip.classList.add('show');
+  });
+  pin.addEventListener('mousemove', e => {
+    const r = panel.getBoundingClientRect();
+    let x = e.clientX - r.left + 14;
+    let y = e.clientY - r.top - 56;
+    if (x + 230 > r.width) x -= 248;
+    if (y < 4) y = e.clientY - r.top + 14;
+    tip.style.left = x + 'px';
+    tip.style.top  = y + 'px';
+  });
+  pin.addEventListener('mouseleave', () => tip.classList.remove('show'));
+  pin.addEventListener('click', () => {
+    const card = document.querySelector(`.loc-card[data-id="${pin.dataset.id}"]`);
+    activate(+pin.dataset.id, card);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
